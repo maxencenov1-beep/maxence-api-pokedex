@@ -22,13 +22,27 @@ app.get('/', (req, res) => {
 
 // Renvoie la liste des pokemons en format JSON
 app.get('/api/pokemons', (req, res) => {
-    res.json(pokemon)
+    const type = req.query.type
+
+    if (type) {
+        const result = pokemons.filter(p => p.type === type)
+        return res.json(result)
+    }
+    res.json(pokemons)
 })
 
 // Renvoie un pokemon en fonction de son id
 app.get('/api/pokemons/:id', (req, res) => {
     const id = Number(req.params.id)
+
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ error: 'l\'ID doit être un nombre' })
+    }
     const pokemon = pokemons.find(p => p.id === id)
+
+    if (!pokemon) {
+        return res.status(404).json({ error: 'Pokemon introuvable' })
+    }
     res.json(pokemon)
 })
 
