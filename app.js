@@ -11,9 +11,9 @@ const PORT = 3000
 
 // Définition d'un tableau de pokemons
 const pokemons = [
-    { id: 1, name: 'Pikachu', type: 'Electrik' },
-    { id: 2, name: 'Bulbizarre', type: 'Plante' },
-    { id: 3, name: 'Salameche', type: 'Feu' }
+    { id: 1, nom: 'Pikachu', type: 'Electrik' },
+    { id: 2, nom: 'Bulbizarre', type: 'Plante' },
+    { id: 3, nom: 'Salameche', type: 'Feu' }
 ]
 
 // Affiche chaque requetre reçue dans le terminal
@@ -84,6 +84,27 @@ app.get('/api/pokemons/:id', verifierId, (req, res) => {
     if (!pokemon) {
         return res.status(404).json({ error: 'Pokemon introuvable' })
     }
+    res.json(pokemon)
+})
+
+// modifie un pokemon
+app.put('/api/pokemons/:id', verifierId, (req, res) => {
+    const pokemon = pokemons.find(p => p.id === req.id)
+
+    if (!pokemon) {
+        return res.status(404).json({ error: 'Pokemon introuvable' })
+    }
+
+    const nom = req.body.nom
+    const type = req.body.type
+
+    if (!nom || !type) {
+        return res.status(400).json({ error: 'Le nom et le type sont requis' })
+    }
+
+    pokemon.nom = nom
+    pokemon.type = type
+
     res.json(pokemon)
 })
 
