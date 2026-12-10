@@ -1,5 +1,6 @@
 const express = require('express')
 const { randomInt } = require('crypto')
+const morgan = require('morgan')
 
 // appel de la fonction express() pour une instance de notre application 
 // La création de app represente notre serveur web 
@@ -16,10 +17,18 @@ const pokemons = [
 ]
 
 // Affiche chaque requetre reçue dans le terminal
-app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`)
+app.use(morgan('dev'))
+
+const verifierId = (req, res, next) => {
+    const id = Number(req.params.id)
+
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ error: 'l\'ID doit être un nombre' })
+    }
+    
+    req.id = id
     next()
-})
+}
 
 // Definit la route GET '/'
 app.get('/', (req, res) => {
@@ -46,13 +55,8 @@ app.get('/api/pokemons/aleatoire', (req, res) => {
 })
 
 // Renvoie un pokemon en fonction de son id
-app.get('/api/pokemons/:id', (req, res) => {
-    const id = Number(req.params.id)
-
-    if (Number.isNaN(id)) {
-        return res.status(400).json({ error: 'l\'ID doit être un nombre' })
-    }
-    const pokemon = pokemons.find(p => p.id === id)
+app.get('/api/pokemons/:id', verifierId, (req, res) => {
+    const pokemon = pokemons.find(p => p.id === req.id)
 
     if (!pokemon) {
         return res.status(404).json({ error: 'Pokemon introuvable' })
@@ -60,8 +64,18 @@ app.get('/api/pokemons/:id', (req, res) => {
     res.json(pokemon)
 })
 
+app.get('/api/test-erreur', (req, res) => {
+    throw new Error('Erreur de test')
+})
+
 app.use((req, res) => {
     res.status(404).json({ error: 'Route introuvable' })
+})
+
+// gerer toutes les erreurs survenyes dans les routes
+app.use((err, req, res, next) => {
+    console.error(err)
+    res.status(500).json({ error: 'Erreur interne du serveur' })
 })
 
 // DEMARRE LE SERVEUR
