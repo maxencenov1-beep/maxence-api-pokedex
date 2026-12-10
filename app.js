@@ -18,6 +18,7 @@ const pokemons = [
 
 // Affiche chaque requetre reçue dans le terminal
 app.use(morgan('dev'))
+app.use(express.json())
 
 const verifierId = (req, res, next) => {
     const id = Number(req.params.id)
@@ -45,6 +46,28 @@ app.get('/api/pokemons', (req, res) => {
         return res.json(result)
     }
     res.json(pokemons)
+})
+
+// Ajoute un pokemon
+app.post('/api/pokemons', (req, res) => {
+    const nom = req.body.nom
+    const type = req.body.type
+
+    if (!nom || !type) {
+        res.status(400).json({ error: 'Le nom et le type sont requis' })
+    }
+
+    let idMax = 0
+    for (const pokemon of pokemons) {
+        if (pokemon.id > idMax) {
+            idMax = pokemon.id
+        }
+    }
+    
+    const nouveauPokemon = {id: idMax + 1, nom: nom, type: type}
+    pokemons.push(nouveauPokemon)
+
+    res.status(201).json(nouveauPokemon)
 })
 
 // Renvoie un pokemon choisi aléatoirement
