@@ -1,4 +1,5 @@
 const express = require('express')
+const { randomInt } = require('crypto')
 
 // appel de la fonction express() pour une instance de notre application 
 // La création de app represente notre serveur web 
@@ -13,6 +14,12 @@ const pokemons = [
     { id: 2, name: 'Bulbizarre', type: 'Plante' },
     { id: 3, name: 'Salameche', type: 'Feu' }
 ]
+
+// Affiche chaque requetre reçue dans le terminal
+app.use((req, res, next) => {
+    console.log(`${req.method} ${req.url}`)
+    next()
+})
 
 // Definit la route GET '/'
 app.get('/', (req, res) => {
@@ -31,6 +38,13 @@ app.get('/api/pokemons', (req, res) => {
     res.json(pokemons)
 })
 
+// Renvoie un pokemon choisi aléatoirement
+app.get('/api/pokemons/aleatoire', (req, res) => {
+    const Index = randomInt(pokemons.length)
+    
+    res.json(pokemons[Index])
+})
+
 // Renvoie un pokemon en fonction de son id
 app.get('/api/pokemons/:id', (req, res) => {
     const id = Number(req.params.id)
@@ -44,6 +58,10 @@ app.get('/api/pokemons/:id', (req, res) => {
         return res.status(404).json({ error: 'Pokemon introuvable' })
     }
     res.json(pokemon)
+})
+
+app.use((req, res) => {
+    res.status(404).json({ error: 'Route introuvable' })
 })
 
 // DEMARRE LE SERVEUR
