@@ -1,6 +1,7 @@
 const express = require('express')
 const { randomInt } = require('crypto')
 const morgan = require('morgan')
+const pokemons = require('./data/pokemons')
 
 // appel de la fonction express() pour une instance de notre application 
 // La création de app represente notre serveur web 
@@ -8,13 +9,6 @@ const app = express()
 
 // Indique sur qeull port le serveur doit écouter les requêtes envoyees pas les clients
 const PORT = 3000
-
-// Définition d'un tableau de pokemons
-const pokemons = [
-    { id: 1, nom: 'Pikachu', type: 'Electrik' },
-    { id: 2, nom: 'Bulbizarre', type: 'Plante' },
-    { id: 3, nom: 'Salameche', type: 'Feu' }
-]
 
 // Affiche chaque requetre reçue dans le terminal
 app.use(morgan('dev'))
