@@ -1,49 +1,27 @@
 const express = require('express')
+const router = express.Router()
 const { randomInt } = require('crypto')
-const morgan = require('morgan')
-const pokemons = require('./data/pokemons')
-
-// appel de la fonction express() pour une instance de notre application 
-// La création de app represente notre serveur web 
-const app = express()
-
-// Indique sur qeull port le serveur doit écouter les requêtes envoyees pas les clients
-const PORT = 3000
-
-// Affiche chaque requetre reçue dans le terminal
-app.use(morgan('dev'))
-app.use(express.json())
-
-const verifierId = (req, res, next) => {
-    const id = Number(req.params.id)
-
-    if (Number.isNaN(id)) {
-        return res.status(400).json({ error: 'l\'ID doit être un nombre' })
-    }
-    
-    req.id = id
-    next()
-}
-
-// Definit la route GET '/'
-app.get('/', (req, res) => {
-    // le corps de la fonction
-    res.send('Hello, Express')
-})
+const pokemons = require('../data/pokemons')
+const verifierId = require('../middlewares/verifierid')
+const { chargerpokemon } = require('../middlewares/charger')
+const db = require('../config/database')
 
 // Renvoie la liste des pokemons en format JSON
-app.get('/api/pokemons', (req, res) => {
+router.get('/', async (req, res) => {
     const type = req.query.type
 
     if (type) {
-        const result = pokemons.filter(p => p.type === type)
+        const [result] = await db.execute("SELECT * FROM pokemons WHERE type = ?", [type])
         return res.json(result)
     }
+
+    // pokemons ) [lignes, colonnes]
+    const [pokemons] = await db.execute("SELECT * FROM pokemons") 
     res.json(pokemons)
 })
 
 // Ajoute un pokemon
-app.post('/api/pokemons', (req, res) => {
+router.post('/', (req, res) => {
     const nom = req.body.nom
     const type = req.body.type
 
@@ -65,14 +43,14 @@ app.post('/api/pokemons', (req, res) => {
 })
 
 // Renvoie un pokemon choisi aléatoirement
-app.get('/api/pokemons/aleatoire', (req, res) => {
+router.get('/aleatoire', (req, res) => {
     const Index = randomInt(pokemons.length)
     
     res.json(pokemons[Index])
 })
 
 // Renvoie un pokemon en fonction de son id
-app.get('/api/pokemons/:id', verifierId, (req, res) => {
+router.get('/:id', verifierId, chargerpokemon, (req, res) => {
     const pokemon = pokemons.find(p => p.id === req.id)
 
     if (!pokemon) {
@@ -82,7 +60,7 @@ app.get('/api/pokemons/:id', verifierId, (req, res) => {
 })
 
 // modifie un pokemon
-app.put('/api/pokemons/:id', verifierId, (req, res) => {
+router.put('/:id', verifierId, (req, res) => {
     const pokemon = pokemons.find(p => p.id === req.id)
 
     if (!pokemon) {
@@ -103,7 +81,7 @@ app.put('/api/pokemons/:id', verifierId, (req, res) => {
 })
 
 // supprime un pokemon
-app.delete('/api/pokemons/:id', verifierId, (req, res) => {
+router.delete('/:id', verifierId, (req, res) => {
     const index = pokemons.findIndex(p => p.id === req.id)
 
     if (index === -1) {
@@ -114,21 +92,7 @@ app.delete('/api/pokemons/:id', verifierId, (req, res) => {
     res.status(204).json()
 })
 
-app.get('/api/test-erreur', (req, res) => {
-    throw new Error('Erreur de test')
-})
 
-app.use((req, res) => {
-    res.status(404).json({ error: 'Route introuvable' })
-})
 
-// gerer toutes les erreurs survenyes dans les routes
-app.use((err, req, res, next) => {
-    console.error(err)
-    res.status(500).json({ error: 'Erreur interne du serveur' })
-})
 
-// DEMARRE LE SERVEUR
-app.listen(PORT, () => {
-    console.log(`serveur démarré sur http://localhost:${PORT}`)
-})
+module.exports = router
